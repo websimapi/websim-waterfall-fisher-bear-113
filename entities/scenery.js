@@ -122,7 +122,7 @@ export function createScenery() {
     // --- Lower River Section (Below Waterfall) ---
     const waterfallBottomY = -18.1;
     const lowerRiverLength = 80;
-    const lowerRiverStartZ = cliffEdgeZ + 1; // Start just after the cliff face
+    const lowerRiverStartZ = cliffEdgeZ; // Start just after the cliff face
 
     // Lower riverbed
     const lowerRiverBedGeo = new THREE.PlaneGeometry(waterWidth, lowerRiverLength);

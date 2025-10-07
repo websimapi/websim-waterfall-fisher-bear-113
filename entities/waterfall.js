@@ -26,7 +26,7 @@ export function createWaterfall() {
     // Lower river section
     const waterfallBottomY = -18.1;
     const lowerRiverLength = 80;
-    const lowerRiverStartZ = cliffEdgeZ + 1;
+    const lowerRiverStartZ = cliffEdgeZ;
     const lowerRiverGeo = new THREE.PlaneGeometry(waterWidth, lowerRiverLength);
     const lowerRiver = new THREE.Mesh(lowerRiverGeo, waterMat);
     lowerRiver.rotation.x = -Math.PI / 2;
@@ -64,7 +64,7 @@ export function updateWaterfall(waterfallGroup) {
     const riverLength = 100; // Match extended length
     const waterfallBottomY = -18.1;
     const lowerRiverLength = 80;
-    const lowerRiverStartZ = cliffEdgeZ + 1;
+    const lowerRiverStartZ = cliffEdgeZ;
 
     waterfallGroup.children.forEach(child => {
         if (child.userData.velocity) {
