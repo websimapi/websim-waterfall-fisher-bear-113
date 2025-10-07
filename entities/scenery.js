@@ -177,7 +177,8 @@ export function createScenery() {
     const bottomGroundGeo = new THREE.PlaneGeometry(12, 15);
     const bottomGround = new THREE.Mesh(bottomGroundGeo, sandMat);
     bottomGround.rotation.x = -Math.PI / 2;
-    bottomGround.position.set(0, waterfallBottomY, cliffEdgeZ + 7.5); // Start at cliff edge, extend forward
+    // Lower the sand plane slightly to prevent it from clipping through the water
+    bottomGround.position.set(0, waterfallBottomY - 0.2, cliffEdgeZ + 7.5); 
     group.add(bottomGround);
 
     // Cliff face behind waterfall
