@@ -173,14 +173,6 @@ export function createScenery() {
     const lowerGroundWallR = createVoxel(7, lowerGroundWallY, lowerBankWallZ, lowerBankWidth, lowerGroundWallHeight, lowerRiverLength, rockMat);
     group.add(lowerGroundWallL, lowerGroundWallR);
 
-    // Ground at the bottom of the waterfall
-    const bottomGroundGeo = new THREE.PlaneGeometry(12, 15);
-    const bottomGround = new THREE.Mesh(bottomGroundGeo, sandMat);
-    bottomGround.rotation.x = -Math.PI / 2;
-    // Lower the sand plane slightly to prevent it from clipping through the water
-    bottomGround.position.set(0, waterfallBottomY - 0.5, cliffEdgeZ + 7.5); 
-    group.add(bottomGround);
-
     // Cliff face behind waterfall
     // Water is at z=2.5, from y=2 to y=-18. This wall sits behind it (z < 2.5).
     group.add(createVoxel(0, -12.5, 1.8, 16, 25, 1.2, rockMat)); // Main back wall (moved behind waterfall and down)
