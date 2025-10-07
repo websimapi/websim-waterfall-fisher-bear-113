@@ -119,41 +119,67 @@ export function createScenery() {
     const riverBase = createVoxel(0, riverBedY - riverBaseThickness / 2 - 1.0, cliffEdgeZ - riverLength / 2 - 0.5, waterWidth, riverBaseThickness, riverLength, rockMat);
     group.add(riverBase);
 
-    // Ground at the bottom of the waterfall - Replaced plane with voxel terrain
+    // --- Lower River Section (Below Waterfall) ---
     const waterfallBottomY = -18.1;
-    group.remove(group.getObjectByName("bottomGround")); // remove old plane if any
+    const lowerRiverLength = 80;
+    const lowerRiverStartZ = cliffEdgeZ + 1; // Start just after the cliff face
+
+    // Lower riverbed
+    const lowerRiverBedGeo = new THREE.PlaneGeometry(waterWidth, lowerRiverLength);
+    const lowerRiverBed = new THREE.Mesh(lowerRiverBedGeo, sandMat);
+    lowerRiverBed.rotation.x = -Math.PI / 2;
+    lowerRiverBed.position.set(0, waterfallBottomY, lowerRiverStartZ + lowerRiverLength / 2);
+    group.add(lowerRiverBed);
     
-    const bottomGroundGroup = new THREE.Group();
-    bottomGroundGroup.name = "bottomGround";
-    const groundWidth = 40; // Extended width
-    const groundDepth = 30; // Extended depth
-    const groundStartX = -groundWidth / 2;
-    const groundStartZ = cliffEdgeZ;
+    // Lower river bank walls
+    const lowerBankWallHeight = 10;
+    const lowerBankWallY = waterfallBottomY - (lowerBankWallHeight / 2) + 0.1;
+    const lowerBankWallZ = lowerRiverStartZ + lowerRiverLength / 2;
 
-    for (let i = 0; i < 80; i++) { // Increased number of chunks for density
-        const w = 2 + Math.random() * 6;
-        const d = 2 + Math.random() * 6;
-        const h = 0.5 + Math.random() * 3;
+    const lowerLeftBankWall = createVoxel(
+        -waterWidth / 2 - bankWallThickness / 2, 
+        lowerBankWallY, 
+        lowerBankWallZ, 
+        bankWallThickness, 
+        lowerBankWallHeight, 
+        lowerRiverLength, 
+        rockMat
+    );
+    group.add(lowerLeftBankWall);
 
-        const x = groundStartX + Math.random() * groundWidth;
-        const z = groundStartZ + Math.random() * groundDepth;
-        const y = waterfallBottomY + h / 2 - (Math.random() * 1.5); // Add height variation
+    const lowerRightBankWall = createVoxel(
+        waterWidth / 2 + bankWallThickness / 2, 
+        lowerBankWallY, 
+        lowerBankWallZ, 
+        bankWallThickness, 
+        lowerBankWallHeight, 
+        lowerRiverLength, 
+        rockMat
+    );
+    group.add(lowerRightBankWall);
 
-        const mat = (Math.random() < 0.2) ? grassMat : sandMat; // Mix of sand and grass
-        const groundChunk = createVoxel(x, y, z, w, h, d, mat);
-        bottomGroundGroup.add(groundChunk);
-    }
-    
-    // Add some larger rock formations to the bottom area for interest
-    for (let i = 0; i < 15; i++) {
-        const size = 2 + Math.random() * 4;
-        const x = groundStartX + Math.random() * groundWidth;
-        const z = groundStartZ + Math.random() * groundDepth;
-        const y = waterfallBottomY + size / 2;
-        bottomGroundGroup.add(createVoxel(x, y, z, size, size, size, rockMat));
-    }
+    // Lower grass banks
+    const lowerGroundY = waterfallBottomY + 0.3; // Slightly above water level
+    const lowerGroundThickness = 0.4;
+    const lowerBankWidth = 6;
+    const lowerGroundL = createVoxel(-7, lowerGroundY - lowerGroundThickness/2, lowerBankWallZ, lowerBankWidth, lowerGroundThickness, lowerRiverLength, grassMat);
+    const lowerGroundR = createVoxel(7, lowerGroundY - lowerGroundThickness/2, lowerBankWallZ, lowerBankWidth, lowerGroundThickness, lowerRiverLength, grassMat);
+    group.add(lowerGroundL, lowerGroundR);
 
-    group.add(bottomGroundGroup);
+    // Rock walls under lower grass banks
+    const lowerGroundWallHeight = 10;
+    const lowerGroundWallY = (lowerGroundY - lowerGroundThickness / 2) - (lowerGroundWallHeight / 2);
+    const lowerGroundWallL = createVoxel(-7, lowerGroundWallY, lowerBankWallZ, lowerBankWidth, lowerGroundWallHeight, lowerRiverLength, rockMat);
+    const lowerGroundWallR = createVoxel(7, lowerGroundWallY, lowerBankWallZ, lowerBankWidth, lowerGroundWallHeight, lowerRiverLength, rockMat);
+    group.add(lowerGroundWallL, lowerGroundWallR);
+
+    // Ground at the bottom of the waterfall
+    const waterfallBottomY = -18.1;
+    const bottomGroundGeo = new THREE.PlaneGeometry(12, 15);
+    const bottomGround = new THREE.Mesh(bottomGroundGeo, sandMat);
+    bottomGround.rotation.x = -Math.PI / 2;
+    bottomGround.position.set(0, waterfallBottomY, cliffEdgeZ + 7.5); // Start at cliff edge, extend forward
+    group.add(bottomGround);
 
     // Cliff face behind waterfall
     // Water is at z=2.5, from y=2 to y=-18. This wall sits behind it (z < 2.5).
@@ -209,6 +235,22 @@ export function createScenery() {
             // Clamp bush X to stay on the bank
             const clampedBushX = side * Math.max(5.0, Math.min(Math.abs(bushX), 10.0 - 0.6));
             group.add(createBush(clampedBushX, groundY, bushZ));
+        }
+    }
+
+    // Dynamic Tree and Bush Placement for Lower Banks
+    const numTreesLower = 40;
+    for (let i = 0; i < numTreesLower; i++) {
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const x = side * (5.0 + Math.random() * (lowerBankWidth - 1.5));
+        const z = lowerRiverStartZ + 0.5 + Math.random() * (lowerRiverLength - 1);
+        group.add(createTree(x, lowerGroundY, z));
+
+        if (Math.random() > 0.65) {
+            const bushX = x + (Math.random() - 0.5) * 2;
+            const bushZ = z + (Math.random() - 0.5) * 2;
+            const clampedBushX = side * Math.max(5.0, Math.min(Math.abs(bushX), 10.0 - 0.6));
+            group.add(createBush(clampedBushX, lowerGroundY, bushZ));
         }
     }
 
