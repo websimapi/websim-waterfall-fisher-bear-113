@@ -34,7 +34,7 @@ function createTree(x, y, z) {
 function createMountainSide(isLeft) {
     const group = new THREE.Group();
     const sign = isLeft ? -1 : 1;
-    const baseWidth = 8, baseDepth = 20, startY = 2, endY = -20;
+    const baseWidth = 8, baseDepth = 20, startY = 2, endY = -28; // Extend mountains deeper
     const bankEdgeX = 10; // Ground shelves end at x = +/-10
     let currentY = startY, layerCount = 0;
     while (currentY > endY) {
@@ -44,7 +44,7 @@ function createMountainSide(isLeft) {
         const depthIncrease = Math.random() * 2;
         const layerWidth = baseWidth + (layerCount * widthIncrease);
         const layerDepth = baseDepth + (layerCount * depthIncrease);
-        const layerX = sign * (bankEdgeX + layerWidth / 2 - 1); // Start just inside the bank edge
+        const layerX = sign * (bankEdgeX + layerWidth / 2 - 0.5); // Close gap with ground banks
         const layerZ = -5 + (Math.random() - 0.5) * 2;
         const layerY = currentY - layerHeight / 2;
         group.add(createVoxel(layerX, layerY, layerZ, layerWidth, layerHeight, layerDepth, rockMat));
