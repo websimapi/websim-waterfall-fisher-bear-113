@@ -34,8 +34,8 @@ function createTree(x, y, z) {
 function createMountainSide(isLeft) {
     const group = new THREE.Group();
     const sign = isLeft ? -1 : 1;
-    const baseWidth = 8, baseDepth = 20, startY = 2, endY = -28; // Extend mountains deeper
-    const bankEdgeX = 10; // Ground shelves end at x = +/-10
+    const baseWidth = 8, baseDepth = 20, startY = 2, endY = -20;
+    const bankEdgeX = 7; // Ground shelves end at x = +/-10, this brings mountain closer to center
     let currentY = startY, layerCount = 0;
     while (currentY > endY) {
         layerCount++;
@@ -44,7 +44,7 @@ function createMountainSide(isLeft) {
         const depthIncrease = Math.random() * 2;
         const layerWidth = baseWidth + (layerCount * widthIncrease);
         const layerDepth = baseDepth + (layerCount * depthIncrease);
-        const layerX = sign * (bankEdgeX + layerWidth / 2 - 0.5); // Close gap with ground banks
+        const layerX = sign * (bankEdgeX + layerWidth / 2 - 1); // Start just inside the bank edge
         const layerZ = -5 + (Math.random() - 0.5) * 2;
         const layerY = currentY - layerHeight / 2;
         group.add(createVoxel(layerX, layerY, layerZ, layerWidth, layerHeight, layerDepth, rockMat));
@@ -182,7 +182,7 @@ export function createScenery() {
 
     // Cliff face behind waterfall
     // Water is at z=2.5, from y=2 to y=-18. This wall sits behind it (z < 2.5).
-    group.add(createVoxel(0, -12.5, 1.8, 10, 25, 1.2, rockMat)); // Main back wall (moved behind waterfall and down)
+    group.add(createVoxel(0, -12.5, 1.8, 16, 25, 1.2, rockMat)); // Main back wall (moved behind waterfall and down)
     group.add(createVoxel(3, -10, 1.6, 4, 8, 1, rockMat)); // Ledge/variation (moved down)
     group.add(createVoxel(-4, -6, 1.7, 3, 5, 0.8, rockMat)); // (moved down)
     group.add(createVoxel(-2, -20, 1.5, 5, 7, 1, rockMat)); // (moved down)
