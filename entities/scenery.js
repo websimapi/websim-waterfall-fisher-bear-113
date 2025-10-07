@@ -174,7 +174,6 @@ export function createScenery() {
     group.add(lowerGroundWallL, lowerGroundWallR);
 
     // Ground at the bottom of the waterfall
-    const waterfallBottomY = -18.1;
     const bottomGroundGeo = new THREE.PlaneGeometry(12, 15);
     const bottomGround = new THREE.Mesh(bottomGroundGeo, sandMat);
     bottomGround.rotation.x = -Math.PI / 2;
