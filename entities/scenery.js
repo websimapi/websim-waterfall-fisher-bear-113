@@ -119,13 +119,41 @@ export function createScenery() {
     const riverBase = createVoxel(0, riverBedY - riverBaseThickness / 2 - 1.0, cliffEdgeZ - riverLength / 2 - 0.5, waterWidth, riverBaseThickness, riverLength, rockMat);
     group.add(riverBase);
 
-    // Ground at the bottom of the waterfall
+    // Ground at the bottom of the waterfall - Replaced plane with voxel terrain
     const waterfallBottomY = -18.1;
-    const bottomGroundGeo = new THREE.PlaneGeometry(12, 15);
-    const bottomGround = new THREE.Mesh(bottomGroundGeo, sandMat);
-    bottomGround.rotation.x = -Math.PI / 2;
-    bottomGround.position.set(0, waterfallBottomY, cliffEdgeZ + 7.5); // Start at cliff edge, extend forward
-    group.add(bottomGround);
+    group.remove(group.getObjectByName("bottomGround")); // remove old plane if any
+    
+    const bottomGroundGroup = new THREE.Group();
+    bottomGroundGroup.name = "bottomGround";
+    const groundWidth = 40; // Extended width
+    const groundDepth = 30; // Extended depth
+    const groundStartX = -groundWidth / 2;
+    const groundStartZ = cliffEdgeZ;
+
+    for (let i = 0; i < 80; i++) { // Increased number of chunks for density
+        const w = 2 + Math.random() * 6;
+        const d = 2 + Math.random() * 6;
+        const h = 0.5 + Math.random() * 3;
+
+        const x = groundStartX + Math.random() * groundWidth;
+        const z = groundStartZ + Math.random() * groundDepth;
+        const y = waterfallBottomY + h / 2 - (Math.random() * 1.5); // Add height variation
+
+        const mat = (Math.random() < 0.2) ? grassMat : sandMat; // Mix of sand and grass
+        const groundChunk = createVoxel(x, y, z, w, h, d, mat);
+        bottomGroundGroup.add(groundChunk);
+    }
+    
+    // Add some larger rock formations to the bottom area for interest
+    for (let i = 0; i < 15; i++) {
+        const size = 2 + Math.random() * 4;
+        const x = groundStartX + Math.random() * groundWidth;
+        const z = groundStartZ + Math.random() * groundDepth;
+        const y = waterfallBottomY + size / 2;
+        bottomGroundGroup.add(createVoxel(x, y, z, size, size, size, rockMat));
+    }
+
+    group.add(bottomGroundGroup);
 
     // Cliff face behind waterfall
     // Water is at z=2.5, from y=2 to y=-18. This wall sits behind it (z < 2.5).
